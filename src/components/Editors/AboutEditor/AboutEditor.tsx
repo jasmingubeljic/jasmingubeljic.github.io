@@ -8,9 +8,15 @@ import {
   type Editor,
 } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { MdUndo, MdRedo, MdLink } from "react-icons/md";
+import {
+  MdUndo,
+  MdRedo,
+  MdLink,
+  MdFormatBold,
+  MdFormatItalic,
+} from "react-icons/md";
 import { BsLightningChargeFill } from "react-icons/bs";
-import styles from "./AboutEditor.module.css";
+import styles from "../Editor.module.css";
 import { TextStyle, FontSize, LineHeight } from "@tiptap/extension-text-style";
 
 const FONT_SIZES = [
@@ -95,12 +101,14 @@ const MenuBar = ({ editor }: { editor: Editor }) => {
 
   const buttons = [
     {
-      label: "B",
+      label: "Bold",
+      icon: <MdFormatBold />,
       active: state.isBold,
       run: () => editor.chain().focus().toggleBold().run(),
     },
     {
-      label: "I",
+      label: "Italic",
+      icon: <MdFormatItalic />,
       active: state.isItalic,
       run: () => editor.chain().focus().toggleItalic().run(),
     },
@@ -134,6 +142,7 @@ const MenuBar = ({ editor }: { editor: Editor }) => {
   return (
     <div className={styles.menuBar}>
       <select
+        className={styles.select}
         value={state.fontSize}
         onChange={(e) => {
           const size = e.target.value;
@@ -155,6 +164,7 @@ const MenuBar = ({ editor }: { editor: Editor }) => {
       </select>
 
       <select
+        className={styles.select}
         value={state.fontWeight}
         onChange={(e) => {
           editor
@@ -176,6 +186,7 @@ const MenuBar = ({ editor }: { editor: Editor }) => {
       </select>
 
       <select
+        className={styles.select}
         value={state.lineHeight}
         onChange={(e) => {
           const lineHeight = e.target.value || null;
@@ -197,14 +208,16 @@ const MenuBar = ({ editor }: { editor: Editor }) => {
         ))}
       </select>
 
-      {buttons.map(({ label, active, run }) => (
+      {buttons.map(({ label, icon, active, run }) => (
         <button
           key={label}
           type="button"
           onClick={run}
           className={active ? styles.active : undefined}
+          aria-label={label}
+          title={label}
         >
-          {label}
+          {icon}
         </button>
       ))}
       <button
@@ -276,9 +289,15 @@ const AboutEditor = () => {
         <MenuBar editor={editor} />
         <EditorContent editor={editor} />
       </div>
-      <button type="button" onClick={logData}>
-        Log data
-      </button>
+      <div className={styles.actions}>
+        <button
+          type="button"
+          onClick={logData}
+          className="button"
+        >
+          Log data
+        </button>
+      </div>
     </>
   );
 };

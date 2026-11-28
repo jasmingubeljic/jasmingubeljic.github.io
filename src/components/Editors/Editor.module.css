@@ -1,0 +1,114 @@
+.editor {
+  color-scheme: dark;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  overflow: hidden;
+  transition: border-color 150ms ease;
+}
+
+.editor:focus-within {
+  border-color: var(--focus);
+}
+
+.menuBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.menuBar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--easy-text);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.menuBar button:hover:not(:disabled) {
+  border-color: var(--easy-text);
+}
+
+.menuBar button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.menuBar button.active {
+  border-color: var(--easy-text);
+  background: var(--easy-text);
+  color: var(--prussian-blue);
+}
+
+.select {
+  color-scheme: dark;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--easy-text);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.select:hover {
+  border-color: var(--easy-text);
+}
+
+.select option {
+  background: var(--surface);
+  color: var(--easy-text);
+}
+
+.menuBar button:focus-visible,
+.select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.content {
+  min-height: 300px;
+  padding: 16px;
+  outline: none;
+}
+
+.content > :first-child {
+  margin-top: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.label {
+  color: var(--muted-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}

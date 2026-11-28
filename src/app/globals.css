@@ -10,6 +10,11 @@
   --dark: #2d3b6a;
   --easy-text: #e7e9f1;
   --glow: rgb(218, 218, 218);
+
+  --surface: var(--prussian-blue);
+  --border: #8a93b8;
+  --muted-text: #b4bad3;
+  --focus: #a99bd6;
 }
 
 html,
@@ -355,4 +360,35 @@ span.glitch {
 .repository-link:hover {
   background: var(--prussian-blue);
   transition: 100ms ease-in;
+}
+
+.button {
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--easy-text);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--easy-text);
+  background: var(--delft-blue);
+}
+
+.button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.button:focus-visible,
+.repository-link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }

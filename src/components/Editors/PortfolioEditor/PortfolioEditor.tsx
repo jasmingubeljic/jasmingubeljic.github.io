@@ -7,8 +7,14 @@ import {
   type Editor,
 } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { MdUndo, MdRedo, MdLink } from "react-icons/md";
-import styles from "./PortfolioEditor.module.css";
+import {
+  MdUndo,
+  MdRedo,
+  MdLink,
+  MdFormatBold,
+  MdFormatItalic,
+} from "react-icons/md";
+import styles from "../Editor.module.css";
 
 const MenuBar = ({ editor }: { editor: Editor }) => {
   // Tiptap v3 doesn't re-render on every transaction, so subscribe to the state the toolbar needs
@@ -26,12 +32,14 @@ const MenuBar = ({ editor }: { editor: Editor }) => {
 
   const buttons = [
     {
-      label: "B",
+      label: "Bold",
+      icon: <MdFormatBold />,
       active: state.isBold,
       run: () => editor.chain().focus().toggleBold().run(),
     },
     {
-      label: "I",
+      label: "Italic",
+      icon: <MdFormatItalic />,
       active: state.isItalic,
       run: () => editor.chain().focus().toggleItalic().run(),
     },
@@ -60,14 +68,16 @@ const MenuBar = ({ editor }: { editor: Editor }) => {
 
   return (
     <div className={styles.menuBar}>
-      {buttons.map(({ label, active, run }) => (
+      {buttons.map(({ label, icon, active, run }) => (
         <button
           key={label}
           type="button"
           onClick={run}
           className={active ? styles.active : undefined}
+          aria-label={label}
+          title={label}
         >
-          {label}
+          {icon}
         </button>
       ))}
       <button
@@ -124,9 +134,15 @@ const PortfolioEditor = () => {
         <MenuBar editor={editor} />
         <EditorContent editor={editor} />
       </div>
-      <button type="button" onClick={logData}>
-        Log data
-      </button>
+      <div className={styles.actions}>
+        <button
+          type="button"
+          onClick={logData}
+          className="button"
+        >
+          Log data
+        </button>
+      </div>
     </>
   );
 };

@@ -1,0 +1,9 @@
+.admin {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.admin h1 {
+  font-size: 1.75rem;
+}

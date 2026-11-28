@@ -6,6 +6,7 @@ import Paragraph from "@tiptap/extension-paragraph";
 import Text from "@tiptap/extension-text";
 import { Placeholder, UndoRedo } from "@tiptap/extensions";
 import styles from "./ResumeEditor.module.css";
+import editorStyles from "../Editor.module.css";
 
 // Allow exactly one paragraph, so the content stays on a single line
 const OneLineDocument = Document.extend({ content: "paragraph" });
@@ -45,11 +46,19 @@ const ResumeEditor = () => {
 
   return (
     <>
-      <label>Edit Resume extarnal url</label>
-      <EditorContent editor={editor} />
-      <button type="button" onClick={logData}>
-        Log data
-      </button>
+      <div className={editorStyles.field}>
+        <label className={editorStyles.label}>Resume external URL</label>
+        <EditorContent editor={editor} />
+      </div>
+      <div className={editorStyles.actions}>
+        <button
+          type="button"
+          onClick={logData}
+          className="button"
+        >
+          Log data
+        </button>
+      </div>
     </>
   );
 };

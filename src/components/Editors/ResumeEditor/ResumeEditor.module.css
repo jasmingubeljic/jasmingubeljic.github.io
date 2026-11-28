@@ -1,14 +1,31 @@
 .singleLine {
-  padding: 6px 8px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
+  color-scheme: dark;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--easy-text);
   outline: none;
   white-space: nowrap;
   overflow-x: auto;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.singleLine:hover {
+  border-color: var(--easy-text);
+}
+
+.singleLine:focus {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px rgba(169, 155, 214, 0.35);
 }
 
 .singleLine p {
   margin: 0;
+  line-height: 1.5;
+  text-shadow: none;
 }
 
 /* Placeholder extension marks the empty paragraph with data-placeholder */
@@ -16,6 +33,6 @@
   content: attr(data-placeholder);
   float: left;
   height: 0;
-  color: #999;
+  color: var(--muted-text);
   pointer-events: none;
 }
