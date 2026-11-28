@@ -1,3 +1,4 @@
+import AdminGuard from "@/components/Auth/AdminGuard";
 import styles from "./layout.module.css";
 
 export const metadata = {
@@ -6,5 +7,9 @@ export const metadata = {
 };
 
 export default function AdminLayout({ children }) {
-  return <div className={styles.admin}>{children}</div>;
+  return (
+    <AdminGuard>
+      <div className={styles.admin}>{children}</div>
+    </AdminGuard>
+  );
 }

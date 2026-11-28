@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { articles } from "@/components/Articles/articles";
+import EditLink from "@/components/Auth/EditLink";
 import styles from "./page.module.css";
 
 export default function Articles() {
@@ -11,14 +12,11 @@ export default function Articles() {
             <Link href={`/shelf/${slug}`} className={styles.link}>
               {title}
             </Link>
-            <Link
+            <EditLink
               href={`/admin/shelf/${slug}`}
+              label={`Edit ${title}`}
               className={styles["edit-link"]}
-              aria-label={`Edit ${title}`}
-              title="Edit"
-            >
-              🖉
-            </Link>
+            />
           </li>
         ))}
       </ul>
