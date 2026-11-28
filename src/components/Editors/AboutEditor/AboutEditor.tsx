@@ -269,7 +269,7 @@ const AboutEditor = () => {
       LineHeight.configure({ types: ["paragraph", "heading"] }),
       Glitch,
     ],
-    content: "<p>Hello World! 🌎️</p>",
+    content: "<p>Hello World!</p>",
     // Don't render immediately on the server to avoid SSR issues
     immediatelyRender: false,
     editorProps: {

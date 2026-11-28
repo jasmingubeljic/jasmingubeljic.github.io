@@ -108,6 +108,55 @@
   text-transform: uppercase;
 }
 
+.textInput {
+  color-scheme: dark;
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--easy-text);
+  font: inherit;
+  font-size: 1.1rem;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.textInput:hover {
+  border-color: var(--easy-text);
+}
+
+.textInput:focus {
+  outline: none;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px rgba(169, 155, 214, 0.35);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.required {
+  margin-left: 0.25rem;
+  color: var(--error);
+}
+
+.textInput[aria-invalid="true"],
+.editor.invalid {
+  border-color: var(--error);
+}
+
+.error {
+  margin: 0;
+  color: var(--error);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  text-shadow: none;
+}
+
 .actions {
   display: flex;
   justify-content: flex-end;

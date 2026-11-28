@@ -4,6 +4,6 @@
   gap: 1.5rem;
 }
 
-.admin h1 {
+.admin > h1 {
   font-size: 1.75rem;
 }

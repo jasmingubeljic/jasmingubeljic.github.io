@@ -1,0 +1,25 @@
+.article pre {
+  margin: 0.5em 0;
+  padding: 1em;
+  background: #1e1e1e;
+  color: #d4d4d4;
+  font-family:
+    Menlo, Monaco, Consolas, "Andale Mono", "Ubuntu Mono", "Courier New",
+    monospace;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  text-shadow: none;
+  white-space: pre;
+  tab-size: 4;
+  overflow: auto;
+}
+
+.article pre code {
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  box-shadow: none;
+  opacity: 1;
+}

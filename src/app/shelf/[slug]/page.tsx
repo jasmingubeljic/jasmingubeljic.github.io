@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { articles, getArticle } from "@/components/Articles/articles";
+import articleStyles from "@/components/Articles/ArticleContent.module.css";
 
 export async function generateStaticParams() {
   return articles.map(({ slug }) => ({ slug }));
@@ -11,5 +12,9 @@ export default async function Article({ params }) {
 
   if (!article) notFound();
 
-  return <article.Component />;
+  return (
+    <article className={articleStyles.article}>
+      <article.Component />
+    </article>
+  );
 }
