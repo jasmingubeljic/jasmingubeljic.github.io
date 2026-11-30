@@ -1,6 +1,12 @@
 "use client";
 
-import { startTransition, useActionState, useState, type FormEvent } from "react";
+import {
+  startTransition,
+  useActionState,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import {
   useEditor,
   useEditorState,
@@ -15,7 +21,7 @@ import SaveBar, { INITIAL_SAVE_RESULT, type SaveResult } from "../SaveBar";
 import styles from "../Editor.module.css";
 import articleStyles from "@/components/Articles/ArticleContent.module.css";
 import { saveArticle } from "@/app/admin/shelf/actions";
-import { articleExtensions } from "./extensions";
+import { CODE_LANGUAGES, articleEditorExtensions } from "./extensions";
 import { isSlugFormatted, slugify } from "./slug";
 
 type EditableArticle = {
@@ -47,18 +53,40 @@ function getSlugError(slug: string, initialSlug: string) {
   return "Use lowercase letters, numbers and single hyphens only.";
 }
 
+type ToolbarButtonProps = {
+  label: string;
+  icon: ReactNode;
+  run: () => void;
+  active?: boolean;
+  disabled?: boolean;
+};
+
+const ToolbarButton = ({ label, icon, run, active, disabled }: ToolbarButtonProps) => (
+  <button
+    type="button"
+    onClick={run}
+    disabled={disabled}
+    className={active ? styles.active : undefined}
+    aria-label={label}
+    title={label}
+  >
+    {icon}
+  </button>
+);
+
 const MenuBar = ({ editor }: { editor: Editor }) => {
   const state = useEditorState({
     editor,
     selector: ({ editor }) => ({
       isCode: editor.isActive("code"),
       isCodeBlock: editor.isActive("codeBlock"),
+      codeLanguage: editor.getAttributes("codeBlock").language ?? "",
       canUndo: editor.can().undo(),
       canRedo: editor.can().redo(),
     }),
   });
 
-  const buttons = [
+  const codeButtons = [
     {
       label: "Inline code",
       icon: <LuCode />,
@@ -71,6 +99,9 @@ const MenuBar = ({ editor }: { editor: Editor }) => {
       active: state.isCodeBlock,
       run: () => editor.chain().focus().toggleCodeBlock().run(),
     },
+  ];
+
+  const historyButtons = [
     {
       label: "Undo",
       icon: <MdUndo />,
@@ -85,21 +116,41 @@ const MenuBar = ({ editor }: { editor: Editor }) => {
     },
   ];
 
+  const setCodeLanguage = (language: string) => {
+    editor
+      .chain()
+      .focus()
+      .updateAttributes("codeBlock", { language: language || null })
+      .run();
+  };
+
   return (
     <div className={styles.menuBar}>
-      {buttons.map(({ label, icon, active, disabled, run }) => (
-        <button
-          key={label}
-          type="button"
-          onClick={run}
-          disabled={disabled}
-          className={active ? styles.active : undefined}
-          aria-label={label}
-          title={label}
+      <div className={styles.toolGroup}>
+        {codeButtons.map((button) => (
+          <ToolbarButton key={button.label} {...button} />
+        ))}
+        <select
+          className={styles.select}
+          value={state.isCodeBlock ? state.codeLanguage : ""}
+          onChange={(event) => setCodeLanguage(event.target.value)}
+          disabled={!state.isCodeBlock}
+          aria-label="Code block language"
+          title="Code block language"
         >
-          {icon}
-        </button>
-      ))}
+          <option value="">Plain text</option>
+          {CODE_LANGUAGES.map(({ id, label }) => (
+            <option key={id} value={id}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className={styles.toolGroup}>
+        {historyButtons.map((button) => (
+          <ToolbarButton key={button.label} {...button} />
+        ))}
+      </div>
     </div>
   );
 };
@@ -116,7 +167,7 @@ const ArticleEditor = ({ articleId, initialArticle }: ArticleEditorProps) => {
   );
 
   const editor = useEditor({
-    extensions: articleExtensions,
+    extensions: articleEditorExtensions,
     content: initialArticle.content,
     immediatelyRender: false,
     editorProps: {

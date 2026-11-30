@@ -56,6 +56,17 @@
   color: var(--prussian-blue);
 }
 
+.toolGroup {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.toolGroup + .toolGroup {
+  padding-left: 6px;
+  border-left: 1px solid var(--border);
+}
+
 .select {
   color-scheme: dark;
   min-height: 32px;
