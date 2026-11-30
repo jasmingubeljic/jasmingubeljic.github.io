@@ -1,8 +1,26 @@
 import Link from "next/link";
 import EditLink from "@/components/Auth/EditLink";
+import { getResumeUrl } from "@/db/siteSettings";
 import styles from "./Navigation.module.css";
 
-export default function Navigation() {
+function ResumeLink({ url }: { url: string | null }) {
+  if (!url) return <span className={styles.link}>resume</span>;
+
+  return (
+    <a
+      className={styles.link}
+      href={url}
+      rel="noopener noreferrer"
+      target="_blank"
+    >
+      resume
+    </a>
+  );
+}
+
+export default async function Navigation() {
+  const resumeUrl = await getResumeUrl();
+
   return (
     <nav>
       <ul className={styles.ul}>
@@ -17,14 +35,7 @@ export default function Navigation() {
           />
         </li>
         <li className={styles.list}>
-          <Link
-            className={styles.link}
-            href="https://oidxciuvrzcccopjpeqq.supabase.co/storage/v1/object/public/portfolio/Jasmin-G-Resume.pdf"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            resume
-          </Link>
+          <ResumeLink url={resumeUrl} />
           <EditLink
             href="/admin/resume"
             label="Edit resume"

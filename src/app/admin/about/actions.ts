@@ -4,8 +4,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { pages } from "@/db/schema";
 import { isTiptapDocument } from "@/components/Editors/document";
-
-export type SaveResult = { status: "idle" | "saved" | "error" };
+import type { SaveResult } from "@/components/Editors/SaveBar";
 
 function parseJson(serializedContent: string): unknown {
   try {
@@ -19,7 +18,7 @@ export async function saveAboutContent(serializedContent: string): Promise<SaveR
   const content = parseJson(serializedContent);
   if (!isTiptapDocument(content)) {
     console.error("Rejected the about page content: it is not a Tiptap document");
-    return { status: "error" };
+    return { status: "invalid" };
   }
 
   try {

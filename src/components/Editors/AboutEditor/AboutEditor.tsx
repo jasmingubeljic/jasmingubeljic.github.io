@@ -18,7 +18,8 @@ import {
 import { BsLightningChargeFill } from "react-icons/bs";
 import styles from "../Editor.module.css";
 import { aboutExtensions } from "./extensions";
-import { saveAboutContent, type SaveResult } from "@/app/admin/about/actions";
+import SaveBar, { INITIAL_SAVE_RESULT, type SaveResult } from "../SaveBar";
+import { saveAboutContent } from "@/app/admin/about/actions";
 
 const FONT_SIZES = [
   "12px",
@@ -226,14 +227,6 @@ const MenuBar = ({ editor }: { editor: Editor }) => {
   );
 };
 
-const SAVE_MESSAGES = {
-  idle: "",
-  saved: "Saved.",
-  error: "Couldn't save. Please try again.",
-};
-
-const INITIAL_SAVE_RESULT: SaveResult = { status: "idle" };
-
 const saveContent = (_previousResult: SaveResult, serializedContent: string) =>
   saveAboutContent(serializedContent);
 
@@ -259,28 +252,13 @@ const AboutEditor = ({ initialContent }: { initialContent: JSONContent }) => {
     startTransition(() => save(JSON.stringify(editor.getJSON())));
   };
 
-  const saveMessageClass =
-    saveResult.status === "error" ? styles.error : styles.saveMessage;
-
   return (
     <>
       <div className={styles.editor}>
         <MenuBar editor={editor} />
         <EditorContent editor={editor} />
       </div>
-      <div className={styles.actions}>
-        <p role="status" className={saveMessageClass}>
-          {SAVE_MESSAGES[saveResult.status]}
-        </p>
-        <button
-          type="button"
-          onClick={handleSave}
-          disabled={isSaving}
-          className="button"
-        >
-          {isSaving ? "Saving..." : "Save"}
-        </button>
-      </div>
+      <SaveBar result={saveResult} isSaving={isSaving} onSave={handleSave} />
     </>
   );
 };
