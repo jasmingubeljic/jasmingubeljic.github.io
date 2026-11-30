@@ -1,29 +1,18 @@
 import { useSyncExternalStore } from "react";
 
-const SESSION_STORAGE_KEY = "admin-session-expires-at";
+const SESSION_STORAGE_KEY = "admin-session";
 const SESSION_CHANGE_EVENT = "admin-session-change";
-const SESSION_DURATION_MS = 60 * 1000;
+const ACTIVE_SESSION_VALUE = "active";
 
 export type SessionStatus = "checking" | "logged-in" | "logged-out";
-
-function readExpiresAt() {
-  const storedValue = localStorage.getItem(SESSION_STORAGE_KEY);
-  return storedValue === null ? null : Number(storedValue);
-}
 
 function notifySessionChange() {
   window.dispatchEvent(new Event(SESSION_CHANGE_EVENT));
 }
 
-export function getRemainingSessionTime() {
-  const expiresAt = readExpiresAt();
-  if (expiresAt === null) return 0;
-
-  return Math.max(expiresAt - Date.now(), 0);
-}
-
 function getSessionStatus(): SessionStatus {
-  return getRemainingSessionTime() > 0 ? "logged-in" : "logged-out";
+  const isActive = localStorage.getItem(SESSION_STORAGE_KEY) === ACTIVE_SESSION_VALUE;
+  return isActive ? "logged-in" : "logged-out";
 }
 
 function getServerSessionStatus(): SessionStatus {
@@ -46,8 +35,7 @@ function subscribeToSession(onChange: () => void) {
 }
 
 export function startSession() {
-  const expiresAt = Date.now() + SESSION_DURATION_MS;
-  localStorage.setItem(SESSION_STORAGE_KEY, String(expiresAt));
+  localStorage.setItem(SESSION_STORAGE_KEY, ACTIVE_SESSION_VALUE);
   notifySessionChange();
 }
 
