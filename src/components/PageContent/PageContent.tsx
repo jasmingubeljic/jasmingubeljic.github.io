@@ -1,10 +1,11 @@
 import type { CSSProperties, ReactNode } from "react";
-import type { JSONContent } from "@tiptap/core";
+import type { Extensions, JSONContent } from "@tiptap/core";
 import type { Mark, Node } from "@tiptap/pm/model";
 import { renderToReactElement } from "@tiptap/static-renderer/pm/react";
-import { aboutExtensions } from "@/components/Editors/AboutEditor/extensions";
 
 type GlitchProps = { mark: Mark; node: Node; children?: ReactNode };
+
+type PageContentProps = { content: JSONContent; extensions: Extensions };
 
 function getTextStyle(node: Node): CSSProperties {
   const textStyleMark = node.marks.find((mark) => mark.type.name === "textStyle");
@@ -22,10 +23,10 @@ function Glitch({ mark, node, children }: GlitchProps) {
   );
 }
 
-export default function AboutContent({ content }: { content: JSONContent }) {
+export default function PageContent({ content, extensions }: PageContentProps) {
   return renderToReactElement({
     content,
-    extensions: aboutExtensions,
+    extensions,
     options: { markMapping: { glitch: Glitch } },
   });
 }

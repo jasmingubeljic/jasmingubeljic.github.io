@@ -3,7 +3,7 @@ import { EMPTY_DOCUMENT, isTiptapDocument } from "@/components/Editors/document"
 import { db } from ".";
 import { pages } from "./schema";
 
-type PageKey = (typeof pages.key.enumValues)[number];
+export type PageKey = (typeof pages.key.enumValues)[number];
 
 export async function getPageContent(key: PageKey) {
   const [page] = await db

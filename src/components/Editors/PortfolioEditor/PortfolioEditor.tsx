@@ -1,12 +1,13 @@
 "use client";
 
+import { startTransition, useActionState } from "react";
 import {
   useEditor,
   useEditorState,
   EditorContent,
   type Editor,
+  type JSONContent,
 } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
 import {
   MdUndo,
   MdRedo,
@@ -15,6 +16,9 @@ import {
   MdFormatItalic,
 } from "react-icons/md";
 import styles from "../Editor.module.css";
+import SaveBar, { INITIAL_SAVE_RESULT, type SaveResult } from "../SaveBar";
+import { portfolioExtensions } from "./extensions";
+import { savePageContent } from "@/app/admin/actions";
 
 const MenuBar = ({ editor }: { editor: Editor }) => {
   // Tiptap v3 doesn't re-render on every transaction, so subscribe to the state the toolbar needs
@@ -111,10 +115,18 @@ const MenuBar = ({ editor }: { editor: Editor }) => {
   );
 };
 
-const PortfolioEditor = () => {
+const saveContent = (_previousResult: SaveResult, serializedContent: string) =>
+  savePageContent("portfolio", serializedContent);
+
+const PortfolioEditor = ({ initialContent }: { initialContent: JSONContent }) => {
+  const [saveResult, save, isSaving] = useActionState(
+    saveContent,
+    INITIAL_SAVE_RESULT,
+  );
+
   const editor = useEditor({
-    extensions: [StarterKit],
-    content: "<p>Hello World!</p>",
+    extensions: portfolioExtensions,
+    content: initialContent,
     // Don't render immediately on the server to avoid SSR issues
     immediatelyRender: false,
     editorProps: {
@@ -124,8 +136,8 @@ const PortfolioEditor = () => {
 
   if (!editor) return null;
 
-  const logData = () => {
-    console.log(editor.getHTML());
+  const handleSave = () => {
+    startTransition(() => save(JSON.stringify(editor.getJSON())));
   };
 
   return (
@@ -134,11 +146,7 @@ const PortfolioEditor = () => {
         <MenuBar editor={editor} />
         <EditorContent editor={editor} />
       </div>
-      <div className={styles.actions}>
-        <button type="button" onClick={logData} className="button">
-          Log data
-        </button>
-      </div>
+      <SaveBar result={saveResult} isSaving={isSaving} onSave={handleSave} />
     </>
   );
 };

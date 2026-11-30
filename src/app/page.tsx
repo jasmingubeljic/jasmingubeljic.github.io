@@ -1,8 +1,9 @@
-import AboutContent from "@/components/AboutContent/AboutContent";
+import PageContent from "@/components/PageContent/PageContent";
+import { aboutExtensions } from "@/components/Editors/AboutEditor/extensions";
 import { getPageContent } from "@/db/pages";
 
 export default async function Home() {
   const content = await getPageContent("about");
 
-  return <AboutContent content={content} />;
+  return <PageContent content={content} extensions={aboutExtensions} />;
 }

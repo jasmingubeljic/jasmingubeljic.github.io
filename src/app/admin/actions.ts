@@ -3,8 +3,18 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { pages } from "@/db/schema";
+import type { PageKey } from "@/db/pages";
 import { isTiptapDocument } from "@/components/Editors/document";
 import type { SaveResult } from "@/components/Editors/SaveBar";
+
+const PUBLIC_PATHS: Record<PageKey, string> = {
+  about: "/",
+  portfolio: "/portfolio",
+};
+
+function isPageKey(value: unknown): value is PageKey {
+  return typeof value === "string" && Object.hasOwn(PUBLIC_PATHS, value);
+}
 
 function parseJson(serializedContent: string): unknown {
   try {
@@ -14,23 +24,28 @@ function parseJson(serializedContent: string): unknown {
   }
 }
 
-export async function saveAboutContent(serializedContent: string): Promise<SaveResult> {
+export async function savePageContent(
+  key: PageKey,
+  serializedContent: string,
+): Promise<SaveResult> {
+  if (!isPageKey(key)) return { status: "invalid" };
+
   const content = parseJson(serializedContent);
   if (!isTiptapDocument(content)) {
-    console.error("Rejected the about page content: it is not a Tiptap document");
+    console.error(`Rejected the ${key} page content: it is not a Tiptap document`);
     return { status: "invalid" };
   }
 
   try {
     await db
       .insert(pages)
-      .values({ key: "about", content })
+      .values({ key, content })
       .onConflictDoUpdate({ target: pages.key, set: { content } });
   } catch (error) {
-    console.error("Saving the about page failed", error);
+    console.error(`Saving the ${key} page failed`, error);
     return { status: "error" };
   }
 
-  revalidatePath("/");
+  revalidatePath(PUBLIC_PATHS[key]);
   return { status: "saved" };
 }

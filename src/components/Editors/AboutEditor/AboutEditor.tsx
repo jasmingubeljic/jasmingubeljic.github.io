@@ -19,7 +19,7 @@ import { BsLightningChargeFill } from "react-icons/bs";
 import styles from "../Editor.module.css";
 import { aboutExtensions } from "./extensions";
 import SaveBar, { INITIAL_SAVE_RESULT, type SaveResult } from "../SaveBar";
-import { saveAboutContent } from "@/app/admin/about/actions";
+import { savePageContent } from "@/app/admin/actions";
 
 const FONT_SIZES = [
   "12px",
@@ -228,7 +228,7 @@ const MenuBar = ({ editor }: { editor: Editor }) => {
 };
 
 const saveContent = (_previousResult: SaveResult, serializedContent: string) =>
-  saveAboutContent(serializedContent);
+  savePageContent("about", serializedContent);
 
 const AboutEditor = ({ initialContent }: { initialContent: JSONContent }) => {
   const [saveResult, save, isSaving] = useActionState(
