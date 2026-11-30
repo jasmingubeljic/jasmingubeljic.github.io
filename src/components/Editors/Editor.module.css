@@ -160,4 +160,12 @@
 .actions {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
+  gap: 1rem;
+}
+
+.saveMessage {
+  margin: 0;
+  color: var(--muted-text);
+  font-size: 0.85rem;
 }

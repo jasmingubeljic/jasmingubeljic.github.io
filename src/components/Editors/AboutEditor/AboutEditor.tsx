@@ -1,11 +1,13 @@
 "use client";
 
+import { startTransition, useActionState } from "react";
 import {
   useEditor,
   useEditorState,
   EditorContent,
   Mark,
   type Editor,
+  type JSONContent,
 } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import {
@@ -18,6 +20,7 @@ import {
 import { BsLightningChargeFill } from "react-icons/bs";
 import styles from "../Editor.module.css";
 import { TextStyle, FontSize, LineHeight } from "@tiptap/extension-text-style";
+import { saveAboutContent, type SaveResult } from "@/app/admin/about/actions";
 
 const FONT_SIZES = [
   "12px",
@@ -260,7 +263,23 @@ const MenuBar = ({ editor }: { editor: Editor }) => {
   );
 };
 
-const AboutEditor = () => {
+const SAVE_MESSAGES = {
+  idle: "",
+  saved: "Saved.",
+  error: "Couldn't save. Please try again.",
+};
+
+const INITIAL_SAVE_RESULT: SaveResult = { status: "idle" };
+
+const saveContent = (_previousResult: SaveResult, serializedContent: string) =>
+  saveAboutContent(serializedContent);
+
+const AboutEditor = ({ initialContent }: { initialContent: JSONContent }) => {
+  const [saveResult, save, isSaving] = useActionState(
+    saveContent,
+    INITIAL_SAVE_RESULT,
+  );
+
   const editor = useEditor({
     extensions: [
       StarterKit,
@@ -269,7 +288,7 @@ const AboutEditor = () => {
       LineHeight.configure({ types: ["paragraph", "heading"] }),
       Glitch,
     ],
-    content: "<p>Hello World!</p>",
+    content: initialContent,
     // Don't render immediately on the server to avoid SSR issues
     immediatelyRender: false,
     editorProps: {
@@ -279,9 +298,12 @@ const AboutEditor = () => {
 
   if (!editor) return null;
 
-  const logData = () => {
-    console.log(editor.getHTML());
+  const handleSave = () => {
+    startTransition(() => save(JSON.stringify(editor.getJSON())));
   };
+
+  const saveMessageClass =
+    saveResult.status === "error" ? styles.error : styles.saveMessage;
 
   return (
     <>
@@ -290,12 +312,16 @@ const AboutEditor = () => {
         <EditorContent editor={editor} />
       </div>
       <div className={styles.actions}>
+        <p role="status" className={saveMessageClass}>
+          {SAVE_MESSAGES[saveResult.status]}
+        </p>
         <button
           type="button"
-          onClick={logData}
+          onClick={handleSave}
+          disabled={isSaving}
           className="button"
         >
-          Log data
+          {isSaving ? "Saving..." : "Save"}
         </button>
       </div>
     </>
