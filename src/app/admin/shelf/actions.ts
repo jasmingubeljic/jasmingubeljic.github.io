@@ -2,10 +2,11 @@
 
 import type { JSONContent } from "@tiptap/core";
 import { eq } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
+import { getSavedArticleById } from "@/db/articles";
 import { articles } from "@/db/schema";
-import { getArticle } from "@/components/Articles/articles";
 import { isSlugFormatted } from "@/components/Editors/ArticleEditor/slug";
 import { isTiptapDocument } from "@/components/Editors/document";
 import type { SaveResult } from "@/components/Editors/SaveBar";
@@ -25,8 +26,12 @@ function parseJson(serializedValue: string): unknown {
   }
 }
 
-function isAllowedSlug(slug: string) {
-  return isSlugFormatted(slug) || Boolean(getArticle(slug));
+async function isAllowedSlug(id: string | null, slug: string) {
+  if (isSlugFormatted(slug)) return true;
+  if (!id) return false;
+
+  const savedArticle = await getSavedArticleById(id);
+  return savedArticle?.slug === slug;
 }
 
 function normalizeTags(rawTags: unknown): string[] | null {
@@ -51,7 +56,7 @@ function parseArticle(serializedArticle: string): ArticleInput | null {
   const tags = normalizeTags(parsed.tags);
   const { content } = parsed;
 
-  if (!isAllowedSlug(slug) || title === "" || tags === null) return null;
+  if (slug === "" || title === "" || tags === null) return null;
   if (!isTiptapDocument(content) || !content.content?.length) return null;
 
   return { slug, title, content, tags };
@@ -93,17 +98,24 @@ async function storeArticle(id: string | null, article: ArticleInput): Promise<S
   }
 }
 
+function revalidateShelf() {
+  revalidatePath("/shelf");
+  revalidatePath("/shelf/[slug]", "page");
+}
+
 export async function saveArticle(
   id: string | null,
   serializedArticle: string,
 ): Promise<SaveResult> {
   const article = parseArticle(serializedArticle);
-  if (!article) {
+  const isValid = article !== null && (await isAllowedSlug(id, article.slug));
+  if (!isValid) {
     console.error("Rejected an article: invalid slug, title, content or tags");
     return { status: "invalid" };
   }
 
   const { result, createdId } = await storeArticle(id, article);
+  if (result.status === "saved") revalidateShelf();
   if (createdId) redirect(`/admin/shelf/${createdId}`);
 
   return result;

@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { articles } from "@/components/Articles/articles";
 import AdminOnly from "@/components/Auth/AdminOnly";
 import EditLink from "@/components/Auth/EditLink";
+import { listArticles } from "@/db/articles";
 import styles from "./page.module.css";
 
-export default function Articles() {
+export default async function Articles() {
+  const articles = await listArticles();
+
   return (
     <>
       <ul className={styles.ul}>
@@ -15,13 +17,13 @@ export default function Articles() {
             </Link>
           </li>
         </AdminOnly>
-        {articles.map(({ slug, title }) => (
-          <li key={slug}>
+        {articles.map(({ id, slug, title }) => (
+          <li key={id}>
             <Link href={`/shelf/${slug}`} className={styles.link}>
               {title}
             </Link>
             <EditLink
-              href={`/admin/shelf/${slug}`}
+              href={`/admin/shelf/${id}`}
               label={`Edit ${title}`}
               className={styles["edit-link"]}
             />

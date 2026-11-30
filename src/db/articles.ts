@@ -1,4 +1,4 @@
-import { eq, type SQL } from "drizzle-orm";
+import { asc, desc, eq, type SQL } from "drizzle-orm";
 import { db } from ".";
 import { articles } from "./schema";
 
@@ -23,4 +23,11 @@ export function getSavedArticleById(id: string) {
 
 export function getSavedArticleBySlug(slug: string) {
   return findArticle(eq(articles.slug, slug));
+}
+
+export function listArticles() {
+  return db
+    .select({ id: articles.id, slug: articles.slug, title: articles.title })
+    .from(articles)
+    .orderBy(asc(articles.sortOrder), desc(articles.createdAt));
 }

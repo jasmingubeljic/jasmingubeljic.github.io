@@ -8,7 +8,6 @@ import {
   type Editor,
   type JSONContent,
 } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
 import { MdUndo, MdRedo } from "react-icons/md";
 import { LuCode, LuSquareCode } from "react-icons/lu";
 import TagInput from "../TagInput/TagInput";
@@ -16,6 +15,7 @@ import SaveBar, { INITIAL_SAVE_RESULT, type SaveResult } from "../SaveBar";
 import styles from "../Editor.module.css";
 import articleStyles from "@/components/Articles/ArticleContent.module.css";
 import { saveArticle } from "@/app/admin/shelf/actions";
+import { articleExtensions } from "./extensions";
 import { isSlugFormatted, slugify } from "./slug";
 
 type EditableArticle = {
@@ -116,7 +116,7 @@ const ArticleEditor = ({ articleId, initialArticle }: ArticleEditorProps) => {
   );
 
   const editor = useEditor({
-    extensions: [StarterKit.configure({ heading: false })],
+    extensions: articleExtensions,
     content: initialArticle.content,
     immediatelyRender: false,
     editorProps: {
