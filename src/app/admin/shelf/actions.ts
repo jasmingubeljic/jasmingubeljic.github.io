@@ -1,0 +1,110 @@
+"use server";
+
+import type { JSONContent } from "@tiptap/core";
+import { eq } from "drizzle-orm";
+import { redirect } from "next/navigation";
+import { db } from "@/db";
+import { articles } from "@/db/schema";
+import { getArticle } from "@/components/Articles/articles";
+import { isSlugFormatted } from "@/components/Editors/ArticleEditor/slug";
+import { isTiptapDocument } from "@/components/Editors/document";
+import type { SaveResult } from "@/components/Editors/SaveBar";
+
+const MAX_TAGS = 10;
+const UNIQUE_VIOLATION = "23505";
+
+type ArticleInput = { slug: string; title: string; content: JSONContent; tags: string[] };
+
+type SaveOutcome = { result: SaveResult; createdId?: string };
+
+function parseJson(serializedValue: string): unknown {
+  try {
+    return JSON.parse(serializedValue);
+  } catch {
+    return null;
+  }
+}
+
+function isAllowedSlug(slug: string) {
+  return isSlugFormatted(slug) || Boolean(getArticle(slug));
+}
+
+function normalizeTags(rawTags: unknown): string[] | null {
+  if (!Array.isArray(rawTags)) return null;
+  if (!rawTags.every((tag) => typeof tag === "string")) return null;
+
+  const trimmedTags = rawTags.map((tag: string) => tag.trim().toLowerCase());
+  const uniqueTags = [...new Set(trimmedTags)].filter((tag) => tag !== "");
+  return uniqueTags.length <= MAX_TAGS ? uniqueTags : null;
+}
+
+function readText(value: unknown) {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function parseArticle(serializedArticle: string): ArticleInput | null {
+  const parsed = parseJson(serializedArticle) as Partial<Record<keyof ArticleInput, unknown>>;
+  if (typeof parsed !== "object" || parsed === null) return null;
+
+  const slug = readText(parsed.slug);
+  const title = readText(parsed.title);
+  const tags = normalizeTags(parsed.tags);
+  const { content } = parsed;
+
+  if (!isAllowedSlug(slug) || title === "" || tags === null) return null;
+  if (!isTiptapDocument(content) || !content.content?.length) return null;
+
+  return { slug, title, content, tags };
+}
+
+function isUniqueViolation(error: unknown) {
+  const cause = (error as { cause?: { code?: string } })?.cause;
+  return cause?.code === UNIQUE_VIOLATION;
+}
+
+async function createArticle(article: ArticleInput): Promise<SaveOutcome> {
+  const [created] = await db
+    .insert(articles)
+    .values(article)
+    .returning({ id: articles.id });
+
+  return { result: { status: "saved" }, createdId: created.id };
+}
+
+async function updateArticle(id: string, article: ArticleInput): Promise<SaveOutcome> {
+  const updated = await db
+    .update(articles)
+    .set(article)
+    .where(eq(articles.id, id))
+    .returning({ id: articles.id });
+
+  const status = updated.length > 0 ? "saved" : "invalid";
+  return { result: { status } };
+}
+
+async function storeArticle(id: string | null, article: ArticleInput): Promise<SaveOutcome> {
+  try {
+    return id ? await updateArticle(id, article) : await createArticle(article);
+  } catch (error) {
+    if (isUniqueViolation(error)) return { result: { status: "conflict" } };
+
+    console.error(`Saving the article "${article.slug}" failed`, error);
+    return { result: { status: "error" } };
+  }
+}
+
+export async function saveArticle(
+  id: string | null,
+  serializedArticle: string,
+): Promise<SaveResult> {
+  const article = parseArticle(serializedArticle);
+  if (!article) {
+    console.error("Rejected an article: invalid slug, title, content or tags");
+    return { status: "invalid" };
+  }
+
+  const { result, createdId } = await storeArticle(id, article);
+  if (createdId) redirect(`/admin/shelf/${createdId}`);
+
+  return result;
+}

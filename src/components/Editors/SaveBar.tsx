@@ -1,6 +1,6 @@
 import styles from "./Editor.module.css";
 
-export type SaveResult = { status: "idle" | "saved" | "invalid" | "error" };
+export type SaveResult = { status: "idle" | "saved" | "invalid" | "conflict" | "error" };
 
 export const INITIAL_SAVE_RESULT: SaveResult = { status: "idle" };
 
@@ -8,6 +8,7 @@ const DEFAULT_MESSAGES: Record<SaveResult["status"], string> = {
   idle: "",
   saved: "Saved.",
   invalid: "This content can't be saved.",
+  conflict: "Another item already uses this value.",
   error: "Couldn't save. Please try again.",
 };
 
@@ -15,15 +16,15 @@ type SaveBarProps = {
   result: SaveResult;
   isSaving: boolean;
   onSave: () => void;
-  invalidMessage?: string;
+  customMessages?: Partial<Record<SaveResult["status"], string>>;
 };
 
-export default function SaveBar({ result, isSaving, onSave, invalidMessage }: SaveBarProps) {
-  const isFailure = result.status === "error" || result.status === "invalid";
-  const message =
-    result.status === "invalid" && invalidMessage
-      ? invalidMessage
-      : DEFAULT_MESSAGES[result.status];
+const FAILURE_STATUSES: SaveResult["status"][] = ["invalid", "conflict", "error"];
+
+export default function SaveBar({ result, isSaving, onSave, customMessages }: SaveBarProps) {
+  const isFailure = FAILURE_STATUSES.includes(result.status);
+  const customMessage = customMessages?.[result.status];
+  const message = customMessage ?? DEFAULT_MESSAGES[result.status];
 
   return (
     <div className={styles.actions}>

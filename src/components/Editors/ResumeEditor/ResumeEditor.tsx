@@ -69,7 +69,7 @@ const ResumeEditor = ({ initialUrl }: { initialUrl: string }) => {
         result={saveResult}
         isSaving={isSaving}
         onSave={handleSave}
-        invalidMessage={INVALID_URL_MESSAGE}
+        customMessages={{ invalid: INVALID_URL_MESSAGE }}
       />
     </>
   );
