@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { pages } from "@/db/schema";
 import { isTiptapDocument } from "@/components/Editors/document";
@@ -31,5 +32,6 @@ export async function saveAboutContent(serializedContent: string): Promise<SaveR
     return { status: "error" };
   }
 
+  revalidatePath("/");
   return { status: "saved" };
 }

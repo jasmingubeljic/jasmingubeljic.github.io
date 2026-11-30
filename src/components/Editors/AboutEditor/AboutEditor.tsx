@@ -5,11 +5,9 @@ import {
   useEditor,
   useEditorState,
   EditorContent,
-  Mark,
   type Editor,
   type JSONContent,
 } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
 import {
   MdUndo,
   MdRedo,
@@ -19,7 +17,7 @@ import {
 } from "react-icons/md";
 import { BsLightningChargeFill } from "react-icons/bs";
 import styles from "../Editor.module.css";
-import { TextStyle, FontSize, LineHeight } from "@tiptap/extension-text-style";
+import { aboutExtensions } from "./extensions";
 import { saveAboutContent, type SaveResult } from "@/app/admin/about/actions";
 
 const FONT_SIZES = [
@@ -46,41 +44,6 @@ const FONT_WEIGHTS = [
 ];
 
 const LINE_HEIGHTS = ["0.5", "1", "1.15", "1.5", "1.75", "2"];
-
-const TextStyleWithWeight = TextStyle.extend({
-  addAttributes() {
-    return {
-      ...this.parent?.(),
-      fontWeight: {
-        default: null,
-        parseHTML: (element) => element.style.fontWeight || null,
-        renderHTML: (attributes) =>
-          attributes.fontWeight
-            ? { style: `font-weight: ${attributes.fontWeight}` }
-            : {},
-      },
-    };
-  },
-});
-
-const Glitch = Mark.create({
-  name: "glitch",
-  addAttributes() {
-    return {
-      text: {
-        default: "",
-        parseHTML: (element) => element.getAttribute("data-glitch") ?? "",
-        renderHTML: (attributes) => ({ "data-glitch": attributes.text }),
-      },
-    };
-  },
-  parseHTML() {
-    return [{ tag: "span.glitch" }];
-  },
-  renderHTML({ HTMLAttributes }) {
-    return ["span", { ...HTMLAttributes, class: "glitch" }, 0];
-  },
-});
 
 const MenuBar = ({ editor }: { editor: Editor }) => {
   const state = useEditorState({
@@ -281,13 +244,7 @@ const AboutEditor = ({ initialContent }: { initialContent: JSONContent }) => {
   );
 
   const editor = useEditor({
-    extensions: [
-      StarterKit,
-      TextStyleWithWeight,
-      FontSize,
-      LineHeight.configure({ types: ["paragraph", "heading"] }),
-      Glitch,
-    ],
+    extensions: aboutExtensions,
     content: initialContent,
     // Don't render immediately on the server to avoid SSR issues
     immediatelyRender: false,
