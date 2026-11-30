@@ -1,11 +1,11 @@
 "use server";
 
 import type { JSONContent } from "@tiptap/core";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import { getSavedArticleById } from "@/db/articles";
+import { getSavedArticleById, isNotDeleted } from "@/db/articles";
 import { articles } from "@/db/schema";
 import { isSlugFormatted } from "@/components/Editors/ArticleEditor/slug";
 import { isTiptapDocument } from "@/components/Editors/document";
@@ -17,6 +17,8 @@ const UNIQUE_VIOLATION = "23505";
 type ArticleInput = { slug: string; title: string; content: JSONContent; tags: string[] };
 
 type SaveOutcome = { result: SaveResult; createdId?: string };
+
+export type DeleteResult = { status: "idle" | "error" };
 
 function parseJson(serializedValue: string): unknown {
   try {
@@ -80,7 +82,7 @@ async function updateArticle(id: string, article: ArticleInput): Promise<SaveOut
   const updated = await db
     .update(articles)
     .set(article)
-    .where(eq(articles.id, id))
+    .where(and(eq(articles.id, id), isNotDeleted))
     .returning({ id: articles.id });
 
   const status = updated.length > 0 ? "saved" : "invalid";
@@ -119,4 +121,27 @@ export async function saveArticle(
   if (createdId) redirect(`/admin/shelf/${createdId}`);
 
   return result;
+}
+
+async function markArticleDeleted(id: string) {
+  try {
+    const deleted = await db
+      .update(articles)
+      .set({ deletedAt: new Date() })
+      .where(and(eq(articles.id, id), isNotDeleted))
+      .returning({ id: articles.id });
+
+    return deleted.length > 0;
+  } catch (error) {
+    console.error(`Deleting the article ${id} failed`, error);
+    return false;
+  }
+}
+
+export async function deleteArticle(id: string): Promise<DeleteResult> {
+  const wasDeleted = await markArticleDeleted(id);
+  if (!wasDeleted) return { status: "error" };
+
+  revalidateShelf();
+  redirect("/shelf");
 }

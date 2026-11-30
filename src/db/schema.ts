@@ -1,6 +1,15 @@
 import type { JSONContent } from "@tiptap/react";
 import { sql } from "drizzle-orm";
-import { boolean, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
 
 const timestampWithTimezone = (name: string) => timestamp(name, { withTimezone: true });
 
@@ -32,16 +41,25 @@ export const siteSettings = pgTable("site_settings", {
   updatedAt: timestampWithTimezone("updated_at").notNull().defaultNow(),
 });
 
-export const articles = pgTable("articles", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  slug: text("slug").notNull().unique(),
-  title: text("title").notNull(),
-  content: jsonb("content").$type<JSONContent>().notNull(),
-  tags: text("tags")
-    .array()
-    .notNull()
-    .default(sql`'{}'::text[]`),
-  sortOrder: integer("sort_order").notNull().default(0),
-  createdAt: timestampWithTimezone("created_at").notNull().defaultNow(),
-  updatedAt: timestampWithTimezone("updated_at").notNull().defaultNow(),
-});
+export const articles = pgTable(
+  "articles",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    slug: text("slug").notNull(),
+    title: text("title").notNull(),
+    content: jsonb("content").$type<JSONContent>().notNull(),
+    tags: text("tags")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: timestampWithTimezone("created_at").notNull().defaultNow(),
+    updatedAt: timestampWithTimezone("updated_at").notNull().defaultNow(),
+    deletedAt: timestampWithTimezone("deleted_at"),
+  },
+  (table) => [
+    uniqueIndex("articles_slug_key")
+      .on(table.slug)
+      .where(sql`${table.deletedAt} is null`),
+  ],
+);

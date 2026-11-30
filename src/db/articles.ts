@@ -1,6 +1,8 @@
-import { asc, desc, eq, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, type SQL } from "drizzle-orm";
 import { db } from ".";
 import { articles } from "./schema";
+
+export const isNotDeleted = isNull(articles.deletedAt);
 
 async function findArticle(condition: SQL) {
   const [article] = await db
@@ -12,7 +14,7 @@ async function findArticle(condition: SQL) {
       tags: articles.tags,
     })
     .from(articles)
-    .where(condition);
+    .where(and(condition, isNotDeleted));
 
   return article;
 }
@@ -29,5 +31,6 @@ export function listArticles() {
   return db
     .select({ id: articles.id, slug: articles.slug, title: articles.title })
     .from(articles)
+    .where(isNotDeleted)
     .orderBy(asc(articles.sortOrder), desc(articles.createdAt));
 }
