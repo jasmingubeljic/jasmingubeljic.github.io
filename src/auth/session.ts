@@ -12,6 +12,7 @@ export const SESSION_COOKIE = "session";
 const SESSION_TOKEN_BYTES = 32;
 const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 const LOGIN_PATH = "/login";
+export const ADMIN_HOME = "/admin/about";
 
 function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");

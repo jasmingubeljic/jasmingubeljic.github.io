@@ -1,13 +1,14 @@
 "use server";
 
 import { eq } from "drizzle-orm";
+import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { users } from "@/db/schema";
 import { hashPassword, verifyPassword } from "./password";
-import { createSession } from "./session";
+import { ADMIN_HOME, createSession } from "./session";
 
 export type LoginResult = {
-  status: "idle" | "signed-in" | "invalid" | "error";
+  status: "idle" | "invalid" | "error";
   username?: string;
 };
 
@@ -48,5 +49,5 @@ export async function login(_previousResult: LoginResult, formData: FormData): P
     return { status: "error", username };
   }
 
-  return { status: "signed-in" };
+  redirect(ADMIN_HOME);
 }
