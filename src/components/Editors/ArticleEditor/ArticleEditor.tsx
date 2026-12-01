@@ -25,11 +25,13 @@ import articleStyles from "@/components/Articles/ArticleContent.module.css";
 import { saveArticle } from "@/app/admin/shelf/actions";
 import { CODE_LANGUAGES, articleEditorExtensions } from "./extensions";
 import { isSlugFormatted, slugify } from "./slug";
+import { isWebUrl } from "../webUrl";
 
 type EditableArticle = {
   slug: string;
   title: string;
   author: string | null;
+  sourceUrl: string | null;
   content: JSONContent;
   tags: string[];
 };
@@ -42,12 +44,15 @@ type ArticleEditorProps = {
 type SaveRequest = { articleId: string | null; serializedArticle: string };
 
 const SAVE_MESSAGES = {
-  invalid: "Check the slug, title, content and tags, then save again.",
+  invalid:
+    "Check the slug, title, content, tags and original source, then save again.",
   conflict: "Another article already uses this slug.",
 };
 
-const saveArticleRequest = (_previousResult: SaveResult, request: SaveRequest) =>
-  saveArticle(request.articleId, request.serializedArticle);
+const saveArticleRequest = (
+  _previousResult: SaveResult,
+  request: SaveRequest,
+) => saveArticle(request.articleId, request.serializedArticle);
 
 function getSlugError(slug: string, initialSlug: string) {
   if (slug === "") return "Slug is required.";
@@ -64,7 +69,13 @@ type ToolbarButtonProps = {
   disabled?: boolean;
 };
 
-const ToolbarButton = ({ label, icon, run, active, disabled }: ToolbarButtonProps) => (
+const ToolbarButton = ({
+  label,
+  icon,
+  run,
+  active,
+  disabled,
+}: ToolbarButtonProps) => (
   <button
     type="button"
     onClick={run}
@@ -84,7 +95,8 @@ const MenuBar = ({ editor }: { editor: Editor }) => {
       isBold: editor.isActive("bold"),
       isItalic: editor.isActive("italic"),
       isCode: editor.isActive("code"),
-      textAlign: editor.getAttributes("paragraph").textAlign ?? DEFAULT_ALIGNMENT,
+      textAlign:
+        editor.getAttributes("paragraph").textAlign ?? DEFAULT_ALIGNMENT,
       isCodeBlock: editor.isActive("codeBlock"),
       codeLanguage: editor.getAttributes("codeBlock").language ?? "",
       canUndo: editor.can().undo(),
@@ -188,7 +200,10 @@ const ArticleEditor = ({ articleId, initialArticle }: ArticleEditorProps) => {
   const [title, setTitle] = useState(initialArticle.title);
   const [slug, setSlug] = useState(initialArticle.slug);
   const [author, setAuthor] = useState(initialArticle.author ?? "");
-  const [slugFollowsTitle, setSlugFollowsTitle] = useState(initialArticle.slug === "");
+  const [sourceUrl, setSourceUrl] = useState(initialArticle.sourceUrl ?? "");
+  const [slugFollowsTitle, setSlugFollowsTitle] = useState(
+    initialArticle.slug === "",
+  );
   const [tags, setTags] = useState<string[]>(initialArticle.tags);
   const [wasSubmitted, setWasSubmitted] = useState(false);
   const [saveResult, save, isSaving] = useActionState(
@@ -225,6 +240,10 @@ const ArticleEditor = ({ articleId, initialArticle }: ArticleEditorProps) => {
     ? "article-slug-hint article-slug-error"
     : "article-slug-hint";
   const showContentError = wasSubmitted && isContentEmpty;
+  const trimmedSourceUrl = sourceUrl.trim();
+  const isSourceUrlInvalid =
+    trimmedSourceUrl !== "" && !isWebUrl(trimmedSourceUrl);
+  const showSourceUrlError = wasSubmitted && isSourceUrlInvalid;
   const editorClassName = showContentError
     ? `${styles.editor} ${styles.invalid}`
     : styles.editor;
@@ -232,12 +251,14 @@ const ArticleEditor = ({ articleId, initialArticle }: ArticleEditorProps) => {
   const submitArticle = () => {
     setWasSubmitted(true);
 
-    if (isTitleEmpty || isContentEmpty || slugError) return;
+    if (isTitleEmpty || isContentEmpty || slugError || isSourceUrlInvalid)
+      return;
 
     const article = {
       slug: trimmedSlug,
       title: title.trim(),
       author,
+      sourceUrl: trimmedSourceUrl,
       content: editor.getJSON(),
       tags,
     };
@@ -304,8 +325,8 @@ const ArticleEditor = ({ articleId, initialArticle }: ArticleEditorProps) => {
           className={styles.textInput}
         />
         <p id="article-slug-hint" className={styles.hint}>
-          Article address: /shelf/{trimmedSlug || "your-slug"}. Descriptive words help SEO;
-          changes break links.
+          Article address: /shelf/{trimmedSlug || "your-slug"}. Descriptive
+          words help SEO; changes break links.
         </p>
         {visibleSlugError && (
           <p id="article-slug-error" role="alert" className={styles.error}>
@@ -348,6 +369,29 @@ const ArticleEditor = ({ articleId, initialArticle }: ArticleEditorProps) => {
           autoComplete="name"
           className={styles.textInput}
         />
+      </div>
+      <div className={styles.field}>
+        <label htmlFor="article-source" className={styles.label}>
+          Original source
+        </label>
+        <input
+          id="article-source"
+          type="url"
+          value={sourceUrl}
+          onChange={(event) => setSourceUrl(event.target.value)}
+          placeholder="https://..."
+          spellCheck={false}
+          aria-invalid={showSourceUrlError}
+          aria-describedby={
+            showSourceUrlError ? "article-source-error" : undefined
+          }
+          className={styles.textInput}
+        />
+        {showSourceUrlError && (
+          <p id="article-source-error" role="alert" className={styles.error}>
+            Use a full link starting with https://.
+          </p>
+        )}
       </div>
       <SaveBar
         result={saveResult}

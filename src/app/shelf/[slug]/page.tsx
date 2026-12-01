@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { LuArrowUpRight } from "react-icons/lu";
 import ArticleContent from "@/components/ArticleContent/ArticleContent";
 import { summarizeArticle } from "@/components/ArticleContent/summary";
 import articleStyles from "@/components/Articles/ArticleContent.module.css";
@@ -8,6 +9,40 @@ const ARTICLE_DATE_FORMAT = new Intl.DateTimeFormat("en-GB", {
   dateStyle: "long",
   timeZone: "UTC",
 });
+
+type ArticleMetaProps = {
+  author: string | null;
+  sourceUrl: string | null;
+  createdAt: Date;
+};
+
+function OriginalSource({ url }: { url: string }) {
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={articleStyles.source}
+    >
+      source
+      <LuArrowUpRight aria-hidden="true" />
+    </a>
+  );
+}
+
+function ArticleMeta({ author, sourceUrl, createdAt }: ArticleMetaProps) {
+  return (
+    <footer className={articleStyles.meta}>
+      <span>
+        {author && <>Written by {author} · </>}
+        <time dateTime={createdAt.toISOString()}>
+          {ARTICLE_DATE_FORMAT.format(createdAt)}
+        </time>
+      </span>
+      {sourceUrl && <OriginalSource url={sourceUrl} />}
+    </footer>
+  );
+}
 
 export async function generateStaticParams() {
   const articles = await listArticles();
@@ -45,12 +80,11 @@ export default async function Article({ params }) {
         </ul>
       )}
       <ArticleContent content={article.content} />
-      <footer className={articleStyles.meta}>
-        {article.author && <>Written by {article.author} · </>}
-        <time dateTime={article.createdAt.toISOString()}>
-          {ARTICLE_DATE_FORMAT.format(article.createdAt)}
-        </time>
-      </footer>
+      <ArticleMeta
+        author={article.author}
+        sourceUrl={article.sourceUrl}
+        createdAt={article.createdAt}
+      />
     </article>
   );
 }

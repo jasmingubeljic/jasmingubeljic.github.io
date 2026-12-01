@@ -10,6 +10,7 @@ import { getSavedArticleById, isNotDeleted } from "@/db/articles";
 import { articles } from "@/db/schema";
 import { isSlugFormatted } from "@/components/Editors/ArticleEditor/slug";
 import { isTiptapDocument } from "@/components/Editors/document";
+import { isWebUrl } from "@/components/Editors/webUrl";
 import type { SaveResult } from "@/components/Editors/SaveBar";
 
 const MAX_TAGS = 10;
@@ -19,6 +20,7 @@ type ArticleInput = {
   slug: string;
   title: string;
   author: string | null;
+  sourceUrl: string | null;
   content: JSONContent;
   tags: string[];
 };
@@ -69,13 +71,15 @@ function parseArticle(serializedArticle: string): ArticleInput | null {
   const slug = readText(parsed.slug);
   const title = readText(parsed.title);
   const author = readText(parsed.author) || null;
+  const sourceUrl = readText(parsed.sourceUrl) || null;
   const tags = normalizeTags(parsed.tags);
   const { content } = parsed;
 
   if (slug === "" || title === "" || tags === null) return null;
+  if (sourceUrl !== null && !isWebUrl(sourceUrl)) return null;
   if (!isTiptapDocument(content) || !content.content?.length) return null;
 
-  return { slug, title, author, content, tags };
+  return { slug, title, author, sourceUrl, content, tags };
 }
 
 function isUniqueViolation(error: unknown) {
@@ -127,7 +131,7 @@ export async function saveArticle(
   const article = parseArticle(serializedArticle);
   const isValid = article !== null && (await isAllowedSlug(id, article.slug));
   if (!isValid) {
-    console.error("Rejected an article: invalid slug, title, content or tags");
+    console.error("Rejected an article: invalid slug, title, content, tags or source");
     return { status: "invalid" };
   }
 

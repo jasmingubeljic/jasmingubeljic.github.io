@@ -11,6 +11,7 @@ async function findArticle(condition: SQL) {
       slug: articles.slug,
       title: articles.title,
       author: articles.author,
+      sourceUrl: articles.sourceUrl,
       content: articles.content,
       tags: articles.tags,
       createdAt: articles.createdAt,

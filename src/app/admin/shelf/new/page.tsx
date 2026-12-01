@@ -6,6 +6,7 @@ const NEW_ARTICLE = {
   slug: "",
   title: "",
   author: null,
+  sourceUrl: null,
   content: EMPTY_DOCUMENT,
   tags: [],
 };

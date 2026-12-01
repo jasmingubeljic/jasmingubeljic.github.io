@@ -31,10 +31,14 @@
   margin: 0.25rem 0 1.75rem;
   padding: 0;
   list-style: none;
+  font-size: 0.8rem;
+}
+
+.tags,
+.source {
   font-family:
     Menlo, Monaco, Consolas, "Andale Mono", "Ubuntu Mono", "Courier New",
     monospace;
-  font-size: 0.8rem;
 }
 
 .tag {
@@ -50,8 +54,32 @@
 }
 
 .meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
   margin-top: 1rem;
   color: var(--muted-text);
   font-size: 0.85rem;
   font-style: italic;
+}
+
+.source {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  font-size: 0.75rem;
+  font-style: normal;
+  text-decoration: underline transparent;
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color 250ms;
+}
+
+.source:hover,
+.source:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+.source svg {
+  color: var(--focus);
 }

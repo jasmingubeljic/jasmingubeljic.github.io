@@ -5,14 +5,7 @@ import { requireSession } from "@/auth/session";
 import { db } from "@/db";
 import { siteSettings } from "@/db/schema";
 import type { SaveResult } from "@/components/Editors/SaveBar";
-
-const ALLOWED_PROTOCOLS = ["http:", "https:"];
-
-function isWebUrl(value: string) {
-  if (!URL.canParse(value)) return false;
-
-  return ALLOWED_PROTOCOLS.includes(new URL(value).protocol);
-}
+import { isWebUrl } from "@/components/Editors/webUrl";
 
 export async function saveResumeUrl(enteredUrl: string): Promise<SaveResult> {
   await requireSession();
