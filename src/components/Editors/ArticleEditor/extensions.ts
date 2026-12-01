@@ -1,4 +1,5 @@
 import CodeBlock from "@tiptap/extension-code-block";
+import TextAlign from "@tiptap/extension-text-align";
 import StarterKit from "@tiptap/starter-kit";
 import { codeHighlightPlugin } from "./codeHighlight";
 
@@ -18,6 +19,11 @@ export const CODE_LANGUAGES = [
 
 const ArticleStarterKit = StarterKit.configure({ heading: false, codeBlock: false });
 
+const ArticleTextAlign = TextAlign.configure({
+  types: ["paragraph"],
+  alignments: ["left", "center", "right"],
+});
+
 const ArticleCodeBlock = CodeBlock.configure({ defaultLanguage: "javascript" });
 
 const HighlightedCodeBlock = ArticleCodeBlock.extend({
@@ -26,6 +32,10 @@ const HighlightedCodeBlock = ArticleCodeBlock.extend({
   },
 });
 
-export const articleExtensions = [ArticleStarterKit, ArticleCodeBlock];
+export const articleExtensions = [ArticleStarterKit, ArticleTextAlign, ArticleCodeBlock];
 
-export const articleEditorExtensions = [ArticleStarterKit, HighlightedCodeBlock];
+export const articleEditorExtensions = [
+  ArticleStarterKit,
+  ArticleTextAlign,
+  HighlightedCodeBlock,
+];

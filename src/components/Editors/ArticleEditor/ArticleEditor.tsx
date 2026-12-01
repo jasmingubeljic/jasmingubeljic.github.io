@@ -3,9 +3,12 @@
 import {
   startTransition,
   useActionState,
+  useId,
+  useRef,
   useState,
   type FormEvent,
   type ReactNode,
+  type ToggleEvent,
 } from "react";
 import {
   useEditor,
@@ -14,7 +17,15 @@ import {
   type Editor,
   type JSONContent,
 } from "@tiptap/react";
-import { MdUndo, MdRedo } from "react-icons/md";
+import {
+  MdFormatAlignCenter,
+  MdFormatAlignLeft,
+  MdFormatAlignRight,
+  MdFormatBold,
+  MdFormatItalic,
+  MdUndo,
+  MdRedo,
+} from "react-icons/md";
 import { LuCode, LuSquareCode } from "react-icons/lu";
 import TagInput from "../TagInput/TagInput";
 import SaveBar, { INITIAL_SAVE_RESULT, type SaveResult } from "../SaveBar";
@@ -35,6 +46,16 @@ type ArticleEditorProps = {
   articleId: string | null;
   initialArticle: EditableArticle;
 };
+
+const TEXT_ALIGNMENTS = [
+  { id: "left", label: "Align left", icon: <MdFormatAlignLeft /> },
+  { id: "center", label: "Align center", icon: <MdFormatAlignCenter /> },
+  { id: "right", label: "Align right", icon: <MdFormatAlignRight /> },
+];
+
+const DEFAULT_ALIGNMENT = "left";
+
+const MENU_OFFSET = 6;
 
 type SaveRequest = { articleId: string | null; serializedArticle: string };
 
@@ -74,11 +95,73 @@ const ToolbarButton = ({ label, icon, run, active, disabled }: ToolbarButtonProp
   </button>
 );
 
+type AlignmentMenuProps = {
+  alignment: string;
+  disabled: boolean;
+  onSelect: (alignment: string) => void;
+};
+
+const AlignmentMenu = ({ alignment, disabled, onSelect }: AlignmentMenuProps) => {
+  const menuId = useId();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const currentAlignment =
+    TEXT_ALIGNMENTS.find(({ id }) => id === alignment) ?? TEXT_ALIGNMENTS[0];
+
+  const placeMenuBelowTrigger = (event: ToggleEvent<HTMLDivElement>) => {
+    if (event.newState !== "open") return;
+
+    const { bottom, left } = triggerRef.current.getBoundingClientRect();
+    menuRef.current.style.top = `${bottom + MENU_OFFSET}px`;
+    menuRef.current.style.left = `${left}px`;
+  };
+
+  const selectAlignment = (nextAlignment: string) => {
+    menuRef.current.hidePopover();
+    onSelect(nextAlignment);
+  };
+
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        popoverTarget={menuId}
+        disabled={disabled}
+        aria-label="Text alignment"
+        title="Text alignment"
+      >
+        {currentAlignment.icon}
+      </button>
+      <div
+        ref={menuRef}
+        id={menuId}
+        popover="auto"
+        onToggle={placeMenuBelowTrigger}
+        className={styles.popoverMenu}
+      >
+        {TEXT_ALIGNMENTS.map(({ id, label, icon }) => (
+          <ToolbarButton
+            key={id}
+            label={label}
+            icon={icon}
+            active={id === alignment}
+            run={() => selectAlignment(id)}
+          />
+        ))}
+      </div>
+    </>
+  );
+};
+
 const MenuBar = ({ editor }: { editor: Editor }) => {
   const state = useEditorState({
     editor,
     selector: ({ editor }) => ({
+      isBold: editor.isActive("bold"),
+      isItalic: editor.isActive("italic"),
       isCode: editor.isActive("code"),
+      textAlign: editor.getAttributes("paragraph").textAlign ?? DEFAULT_ALIGNMENT,
       isCodeBlock: editor.isActive("codeBlock"),
       codeLanguage: editor.getAttributes("codeBlock").language ?? "",
       canUndo: editor.can().undo(),
@@ -86,20 +169,42 @@ const MenuBar = ({ editor }: { editor: Editor }) => {
     }),
   });
 
-  const codeButtons = [
+  const textButtons = [
+    {
+      label: "Bold",
+      icon: <MdFormatBold />,
+      active: state.isBold,
+      run: () => editor.chain().focus().toggleBold().run(),
+    },
+    {
+      label: "Italic",
+      icon: <MdFormatItalic />,
+      active: state.isItalic,
+      run: () => editor.chain().focus().toggleItalic().run(),
+    },
     {
       label: "Inline code",
       icon: <LuCode />,
       active: state.isCode,
       run: () => editor.chain().focus().toggleCode().run(),
     },
-    {
-      label: "Code block",
-      icon: <LuSquareCode />,
-      active: state.isCodeBlock,
-      run: () => editor.chain().focus().toggleCodeBlock().run(),
-    },
   ];
+
+  const setTextAlignment = (alignment: string) => {
+    if (alignment === DEFAULT_ALIGNMENT) {
+      editor.chain().focus().unsetTextAlign().run();
+      return;
+    }
+
+    editor.chain().focus().setTextAlign(alignment).run();
+  };
+
+  const codeBlockButton = {
+    label: "Code block",
+    icon: <LuSquareCode />,
+    active: state.isCodeBlock,
+    run: () => editor.chain().focus().toggleCodeBlock().run(),
+  };
 
   const historyButtons = [
     {
@@ -127,9 +232,12 @@ const MenuBar = ({ editor }: { editor: Editor }) => {
   return (
     <div className={styles.menuBar}>
       <div className={styles.toolGroup}>
-        {codeButtons.map((button) => (
+        {textButtons.map((button) => (
           <ToolbarButton key={button.label} {...button} />
         ))}
+      </div>
+      <div className={`${styles.toolGroup} ${styles.joinedTools}`}>
+        <ToolbarButton {...codeBlockButton} />
         <select
           className={styles.select}
           value={state.isCodeBlock ? state.codeLanguage : ""}
@@ -145,6 +253,13 @@ const MenuBar = ({ editor }: { editor: Editor }) => {
             </option>
           ))}
         </select>
+      </div>
+      <div className={styles.toolGroup}>
+        <AlignmentMenu
+          alignment={state.textAlign}
+          disabled={state.isCodeBlock}
+          onSelect={setTextAlignment}
+        />
       </div>
       <div className={styles.toolGroup}>
         {historyButtons.map((button) => (
@@ -191,6 +306,9 @@ const ArticleEditor = ({ articleId, initialArticle }: ArticleEditorProps) => {
   const trimmedSlug = slug.trim();
   const slugError = getSlugError(trimmedSlug, initialArticle.slug);
   const visibleSlugError = wasSubmitted ? slugError : null;
+  const slugDescription = visibleSlugError
+    ? "article-slug-hint article-slug-error"
+    : "article-slug-hint";
   const showContentError = wasSubmitted && isContentEmpty;
   const editorClassName = showContentError
     ? `${styles.editor} ${styles.invalid}`
@@ -266,9 +384,13 @@ const ArticleEditor = ({ articleId, initialArticle }: ArticleEditorProps) => {
           required
           spellCheck={false}
           aria-invalid={Boolean(visibleSlugError)}
-          aria-describedby={visibleSlugError ? "article-slug-error" : undefined}
+          aria-describedby={slugDescription}
           className={styles.textInput}
         />
+        <p id="article-slug-hint" className={styles.hint}>
+          Article address: /shelf/{trimmedSlug || "your-slug"}. Descriptive words help SEO;
+          changes break links.
+        </p>
         {visibleSlugError && (
           <p id="article-slug-error" role="alert" className={styles.error}>
             {visibleSlugError}
