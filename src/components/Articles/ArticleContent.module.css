@@ -24,6 +24,31 @@
   opacity: 1;
 }
 
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0.25rem 0 1.75rem;
+  padding: 0;
+  list-style: none;
+  font-family:
+    Menlo, Monaco, Consolas, "Andale Mono", "Ubuntu Mono", "Courier New",
+    monospace;
+  font-size: 0.8rem;
+}
+
+.tag {
+  color: var(--muted-text);
+  text-shadow: none;
+}
+
+.tag::before {
+  content: "#" / "";
+  margin-right: 0.2em;
+  color: var(--focus);
+  font-weight: 700;
+}
+
 .meta {
   margin-top: 1rem;
   color: var(--muted-text);

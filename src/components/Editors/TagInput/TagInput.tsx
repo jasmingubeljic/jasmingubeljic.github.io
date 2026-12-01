@@ -13,16 +13,17 @@ type TagInputProps = {
   onChange: (tags: string[]) => void;
 };
 
-function normalizeTag(rawTag: string) {
-  return rawTag.trim().toLowerCase();
+function hasTag(tags: string[], tag: string) {
+  const lowercaseTag = tag.toLowerCase();
+  return tags.some((existingTag) => existingTag.toLowerCase() === lowercaseTag);
 }
 
 function addUniqueTags(currentTags: string[], rawTags: string[]) {
   const nextTags = [...currentTags];
 
   for (const rawTag of rawTags) {
-    const tag = normalizeTag(rawTag);
-    const isNewTag = tag !== "" && !nextTags.includes(tag);
+    const tag = rawTag.trim();
+    const isNewTag = tag !== "" && !hasTag(nextTags, tag);
     const hasRoom = nextTags.length < MAX_TAGS;
 
     if (isNewTag && hasRoom) nextTags.push(tag);

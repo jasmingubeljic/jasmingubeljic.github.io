@@ -35,6 +35,15 @@ export default async function Article({ params }) {
   return (
     <article className={articleStyles.article}>
       <h1>{article.title}</h1>
+      {article.tags.length > 0 && (
+        <ul className={articleStyles.tags} aria-label="Tags">
+          {article.tags.map((tag) => (
+            <li key={tag} className={articleStyles.tag}>
+              {tag}
+            </li>
+          ))}
+        </ul>
+      )}
       <ArticleContent content={article.content} />
       <footer className={articleStyles.meta}>
         {article.author && <>Written by {article.author} · </>}

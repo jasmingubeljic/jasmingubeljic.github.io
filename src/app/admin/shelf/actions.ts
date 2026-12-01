@@ -46,9 +46,15 @@ function normalizeTags(rawTags: unknown): string[] | null {
   if (!Array.isArray(rawTags)) return null;
   if (!rawTags.every((tag) => typeof tag === "string")) return null;
 
-  const trimmedTags = rawTags.map((tag: string) => tag.trim().toLowerCase());
-  const uniqueTags = [...new Set(trimmedTags)].filter((tag) => tag !== "");
-  return uniqueTags.length <= MAX_TAGS ? uniqueTags : null;
+  const uniqueTags = new Map<string, string>();
+  for (const rawTag of rawTags) {
+    const tag = rawTag.trim();
+    const lowercaseTag = tag.toLowerCase();
+    if (tag !== "" && !uniqueTags.has(lowercaseTag)) uniqueTags.set(lowercaseTag, tag);
+  }
+
+  const tags = [...uniqueTags.values()];
+  return tags.length <= MAX_TAGS ? tags : null;
 }
 
 function readText(value: unknown) {
