@@ -17,6 +17,8 @@ import {
 } from "react-icons/md";
 import { BsLightningChargeFill } from "react-icons/bs";
 import styles from "../Editor.module.css";
+import AlignmentMenu from "../AlignmentMenu";
+import { DEFAULT_ALIGNMENT } from "../textAlign";
 import { aboutExtensions } from "./extensions";
 import SaveBar, { INITIAL_SAVE_RESULT, type SaveResult } from "../SaveBar";
 import { savePageContent } from "@/app/admin/actions";
@@ -63,6 +65,10 @@ const MenuBar = ({ editor }: { editor: Editor }) => {
         editor.getAttributes("paragraph").lineHeight ??
         editor.getAttributes("heading").lineHeight ??
         "",
+      textAlign:
+        editor.getAttributes("paragraph").textAlign ??
+        editor.getAttributes("heading").textAlign ??
+        DEFAULT_ALIGNMENT,
     }),
   });
 
@@ -187,6 +193,7 @@ const MenuBar = ({ editor }: { editor: Editor }) => {
           {icon}
         </button>
       ))}
+      <AlignmentMenu editor={editor} alignment={state.textAlign} />
       <button
         type="button"
         onClick={setLink}

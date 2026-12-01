@@ -1,6 +1,6 @@
 import CodeBlock from "@tiptap/extension-code-block";
-import TextAlign from "@tiptap/extension-text-align";
 import StarterKit from "@tiptap/starter-kit";
+import { alignableText } from "../textAlign";
 import { codeHighlightPlugin } from "./codeHighlight";
 
 export const CODE_LANGUAGES = [
@@ -19,10 +19,7 @@ export const CODE_LANGUAGES = [
 
 const ArticleStarterKit = StarterKit.configure({ heading: false, codeBlock: false });
 
-const ArticleTextAlign = TextAlign.configure({
-  types: ["paragraph"],
-  alignments: ["left", "center", "right"],
-});
+const ArticleTextAlign = alignableText(["paragraph"]);
 
 const ArticleCodeBlock = CodeBlock.configure({ defaultLanguage: "javascript" });
 

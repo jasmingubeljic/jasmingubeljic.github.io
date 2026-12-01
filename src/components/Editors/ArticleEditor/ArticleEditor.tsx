@@ -3,12 +3,9 @@
 import {
   startTransition,
   useActionState,
-  useId,
-  useRef,
   useState,
   type FormEvent,
   type ReactNode,
-  type ToggleEvent,
 } from "react";
 import {
   useEditor,
@@ -17,18 +14,12 @@ import {
   type Editor,
   type JSONContent,
 } from "@tiptap/react";
-import {
-  MdFormatAlignCenter,
-  MdFormatAlignLeft,
-  MdFormatAlignRight,
-  MdFormatBold,
-  MdFormatItalic,
-  MdUndo,
-  MdRedo,
-} from "react-icons/md";
+import { MdFormatBold, MdFormatItalic, MdUndo, MdRedo } from "react-icons/md";
 import { LuCode, LuSquareCode } from "react-icons/lu";
 import TagInput from "../TagInput/TagInput";
+import AlignmentMenu from "../AlignmentMenu";
 import SaveBar, { INITIAL_SAVE_RESULT, type SaveResult } from "../SaveBar";
+import { DEFAULT_ALIGNMENT } from "../textAlign";
 import styles from "../Editor.module.css";
 import articleStyles from "@/components/Articles/ArticleContent.module.css";
 import { saveArticle } from "@/app/admin/shelf/actions";
@@ -46,16 +37,6 @@ type ArticleEditorProps = {
   articleId: string | null;
   initialArticle: EditableArticle;
 };
-
-const TEXT_ALIGNMENTS = [
-  { id: "left", label: "Align left", icon: <MdFormatAlignLeft /> },
-  { id: "center", label: "Align center", icon: <MdFormatAlignCenter /> },
-  { id: "right", label: "Align right", icon: <MdFormatAlignRight /> },
-];
-
-const DEFAULT_ALIGNMENT = "left";
-
-const MENU_OFFSET = 6;
 
 type SaveRequest = { articleId: string | null; serializedArticle: string };
 
@@ -95,65 +76,6 @@ const ToolbarButton = ({ label, icon, run, active, disabled }: ToolbarButtonProp
   </button>
 );
 
-type AlignmentMenuProps = {
-  alignment: string;
-  disabled: boolean;
-  onSelect: (alignment: string) => void;
-};
-
-const AlignmentMenu = ({ alignment, disabled, onSelect }: AlignmentMenuProps) => {
-  const menuId = useId();
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const currentAlignment =
-    TEXT_ALIGNMENTS.find(({ id }) => id === alignment) ?? TEXT_ALIGNMENTS[0];
-
-  const placeMenuBelowTrigger = (event: ToggleEvent<HTMLDivElement>) => {
-    if (event.newState !== "open") return;
-
-    const { bottom, left } = triggerRef.current.getBoundingClientRect();
-    menuRef.current.style.top = `${bottom + MENU_OFFSET}px`;
-    menuRef.current.style.left = `${left}px`;
-  };
-
-  const selectAlignment = (nextAlignment: string) => {
-    menuRef.current.hidePopover();
-    onSelect(nextAlignment);
-  };
-
-  return (
-    <>
-      <button
-        ref={triggerRef}
-        type="button"
-        popoverTarget={menuId}
-        disabled={disabled}
-        aria-label="Text alignment"
-        title="Text alignment"
-      >
-        {currentAlignment.icon}
-      </button>
-      <div
-        ref={menuRef}
-        id={menuId}
-        popover="auto"
-        onToggle={placeMenuBelowTrigger}
-        className={styles.popoverMenu}
-      >
-        {TEXT_ALIGNMENTS.map(({ id, label, icon }) => (
-          <ToolbarButton
-            key={id}
-            label={label}
-            icon={icon}
-            active={id === alignment}
-            run={() => selectAlignment(id)}
-          />
-        ))}
-      </div>
-    </>
-  );
-};
-
 const MenuBar = ({ editor }: { editor: Editor }) => {
   const state = useEditorState({
     editor,
@@ -189,15 +111,6 @@ const MenuBar = ({ editor }: { editor: Editor }) => {
       run: () => editor.chain().focus().toggleCode().run(),
     },
   ];
-
-  const setTextAlignment = (alignment: string) => {
-    if (alignment === DEFAULT_ALIGNMENT) {
-      editor.chain().focus().unsetTextAlign().run();
-      return;
-    }
-
-    editor.chain().focus().setTextAlign(alignment).run();
-  };
 
   const codeBlockButton = {
     label: "Code block",
@@ -256,9 +169,9 @@ const MenuBar = ({ editor }: { editor: Editor }) => {
       </div>
       <div className={styles.toolGroup}>
         <AlignmentMenu
+          editor={editor}
           alignment={state.textAlign}
           disabled={state.isCodeBlock}
-          onSelect={setTextAlignment}
         />
       </div>
       <div className={styles.toolGroup}>
