@@ -1,4 +1,6 @@
+import { redirect } from "next/navigation";
 import LoginForm from "@/components/Auth/LoginForm";
+import { getCurrentUser } from "@/auth/session";
 import styles from "./page.module.css";
 
 export const metadata = {
@@ -6,7 +8,10 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  const user = await getCurrentUser();
+  if (user) redirect("/admin/about");
+
   return (
     <div className={styles.page}>
       <h1>Log in</h1>

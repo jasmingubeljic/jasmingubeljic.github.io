@@ -1,9 +1,9 @@
 import { notFound, redirect } from "next/navigation";
-import { connection } from "next/server";
 import styles from "@/app/admin/layout.module.css";
 import ArticleEditor from "@/components/Editors/ArticleEditor/ArticleEditor";
 import DeleteArticleButton from "@/components/Editors/ArticleEditor/DeleteArticleButton";
 import { getSavedArticleById, getSavedArticleBySlug } from "@/db/articles";
+import { requireSession } from "@/auth/session";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -15,7 +15,7 @@ async function redirectSlugToId(slug: string): Promise<never> {
 }
 
 export default async function ArticleEditorPage({ params }) {
-  await connection();
+  await requireSession();
   const { id } = await params;
 
   if (!UUID_PATTERN.test(id)) await redirectSlugToId(id);

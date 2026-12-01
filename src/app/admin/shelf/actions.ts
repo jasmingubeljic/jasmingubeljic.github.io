@@ -4,6 +4,7 @@ import type { JSONContent } from "@tiptap/core";
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { requireSession } from "@/auth/session";
 import { db } from "@/db";
 import { getSavedArticleById, isNotDeleted } from "@/db/articles";
 import { articles } from "@/db/schema";
@@ -122,6 +123,7 @@ export async function saveArticle(
   id: string | null,
   serializedArticle: string,
 ): Promise<SaveResult> {
+  await requireSession();
   const article = parseArticle(serializedArticle);
   const isValid = article !== null && (await isAllowedSlug(id, article.slug));
   if (!isValid) {
@@ -152,6 +154,7 @@ async function markArticleDeleted(id: string) {
 }
 
 export async function deleteArticle(id: string): Promise<DeleteResult> {
+  await requireSession();
   const wasDeleted = await markArticleDeleted(id);
   if (!wasDeleted) return { status: "error" };
 

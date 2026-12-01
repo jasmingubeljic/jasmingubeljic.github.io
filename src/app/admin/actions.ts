@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { requireSession } from "@/auth/session";
 import { db } from "@/db";
 import { pages } from "@/db/schema";
 import type { PageKey } from "@/db/pages";
@@ -28,6 +29,7 @@ export async function savePageContent(
   key: PageKey,
   serializedContent: string,
 ): Promise<SaveResult> {
+  await requireSession();
   if (!isPageKey(key)) return { status: "invalid" };
 
   const content = parseJson(serializedContent);

@@ -11,7 +11,8 @@
     "start": "next start",
     "lint": "eslint .",
     "db:studio": "drizzle-kit studio",
-    "db:pull": "drizzle-kit pull"
+    "db:pull": "drizzle-kit pull",
+    "admin:password": "node scripts/set-admin-password.mts"
   },
   "dependencies": {
     "@tiptap/extension-code": "^3.31.3",

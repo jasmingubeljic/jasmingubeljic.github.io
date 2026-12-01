@@ -1,5 +1,6 @@
 import ArticleEditor from "@/components/Editors/ArticleEditor/ArticleEditor";
 import { EMPTY_DOCUMENT } from "@/components/Editors/document";
+import { requireSession } from "@/auth/session";
 
 const NEW_ARTICLE = {
   slug: "",
@@ -9,7 +10,9 @@ const NEW_ARTICLE = {
   tags: [],
 };
 
-export default function NewArticlePage() {
+export default async function NewArticlePage() {
+  await requireSession();
+
   return (
     <>
       <h1>New article</h1>

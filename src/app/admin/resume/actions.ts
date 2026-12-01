@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { requireSession } from "@/auth/session";
 import { db } from "@/db";
 import { siteSettings } from "@/db/schema";
 import type { SaveResult } from "@/components/Editors/SaveBar";
@@ -14,6 +15,7 @@ function isWebUrl(value: string) {
 }
 
 export async function saveResumeUrl(enteredUrl: string): Promise<SaveResult> {
+  await requireSession();
   const trimmedUrl = enteredUrl.trim();
   const resumeUrl = trimmedUrl === "" ? null : trimmedUrl;
 

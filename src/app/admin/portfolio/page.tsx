@@ -1,9 +1,9 @@
-import { connection } from "next/server";
 import PortfolioEditor from "@/components/Editors/PortfolioEditor/PortfolioEditor";
 import { getPageContent } from "@/db/pages";
+import { requireSession } from "@/auth/session";
 
 export default async function PortfolioEditorPage() {
-  await connection();
+  await requireSession();
   const initialContent = await getPageContent("portfolio");
 
   return (

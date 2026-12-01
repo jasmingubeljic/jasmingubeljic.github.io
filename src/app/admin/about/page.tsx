@@ -1,9 +1,9 @@
-import { connection } from "next/server";
 import AboutEditor from "@/components/Editors/AboutEditor/AboutEditor";
 import { getPageContent } from "@/db/pages";
+import { requireSession } from "@/auth/session";
 
 export default async function AboutEditorPage() {
-  await connection();
+  await requireSession();
   const initialContent = await getPageContent("about");
 
   return (
