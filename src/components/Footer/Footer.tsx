@@ -2,6 +2,7 @@ import styles from "./Footer.module.css";
 import { MdMail } from "react-icons/md";
 import { FaLinkedinIn } from "react-icons/fa";
 import { AiOutlineGithub } from "react-icons/ai";
+import SessionLink from "@/components/Auth/SessionLink";
 
 export default function Footer() {
   return (
@@ -21,6 +22,9 @@ export default function Footer() {
           <a href="https://github.com/jasmingubeljic" target="_blank" className={styles.link}>
             <AiOutlineGithub />
           </a>
+        </li>
+        <li className={`${styles.li} ${styles.session}`}>
+          <SessionLink className={styles.link} />
         </li>
       </ul>
     </footer>
