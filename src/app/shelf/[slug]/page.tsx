@@ -4,6 +4,11 @@ import { summarizeArticle } from "@/components/ArticleContent/summary";
 import articleStyles from "@/components/Articles/ArticleContent.module.css";
 import { getSavedArticleBySlug, listArticles } from "@/db/articles";
 
+const ARTICLE_DATE_FORMAT = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "long",
+  timeZone: "UTC",
+});
+
 export async function generateStaticParams() {
   const articles = await listArticles();
   return articles.map(({ slug }) => ({ slug }));
@@ -17,6 +22,7 @@ export async function generateMetadata({ params }) {
   return {
     title: `${article.title} · Jasmin Gubeljić`,
     description: summarizeArticle(article.content),
+    authors: article.author ? [{ name: article.author }] : undefined,
   };
 }
 
@@ -30,6 +36,12 @@ export default async function Article({ params }) {
     <article className={articleStyles.article}>
       <h1>{article.title}</h1>
       <ArticleContent content={article.content} />
+      <footer className={articleStyles.meta}>
+        {article.author && <>Written by {article.author} · </>}
+        <time dateTime={article.createdAt.toISOString()}>
+          {ARTICLE_DATE_FORMAT.format(article.createdAt)}
+        </time>
+      </footer>
     </article>
   );
 }

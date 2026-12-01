@@ -47,6 +47,7 @@ export const articles = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     slug: text("slug").notNull(),
     title: text("title").notNull(),
+    author: text("author"),
     content: jsonb("content").$type<JSONContent>().notNull(),
     tags: text("tags")
       .array()

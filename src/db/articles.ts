@@ -10,8 +10,10 @@ async function findArticle(condition: SQL) {
       id: articles.id,
       slug: articles.slug,
       title: articles.title,
+      author: articles.author,
       content: articles.content,
       tags: articles.tags,
+      createdAt: articles.createdAt,
     })
     .from(articles)
     .where(and(condition, isNotDeleted));

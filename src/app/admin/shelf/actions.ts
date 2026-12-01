@@ -14,7 +14,13 @@ import type { SaveResult } from "@/components/Editors/SaveBar";
 const MAX_TAGS = 10;
 const UNIQUE_VIOLATION = "23505";
 
-type ArticleInput = { slug: string; title: string; content: JSONContent; tags: string[] };
+type ArticleInput = {
+  slug: string;
+  title: string;
+  author: string | null;
+  content: JSONContent;
+  tags: string[];
+};
 
 type SaveOutcome = { result: SaveResult; createdId?: string };
 
@@ -55,13 +61,14 @@ function parseArticle(serializedArticle: string): ArticleInput | null {
 
   const slug = readText(parsed.slug);
   const title = readText(parsed.title);
+  const author = readText(parsed.author) || null;
   const tags = normalizeTags(parsed.tags);
   const { content } = parsed;
 
   if (slug === "" || title === "" || tags === null) return null;
   if (!isTiptapDocument(content) || !content.content?.length) return null;
 
-  return { slug, title, content, tags };
+  return { slug, title, author, content, tags };
 }
 
 function isUniqueViolation(error: unknown) {

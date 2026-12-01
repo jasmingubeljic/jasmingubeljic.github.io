@@ -29,6 +29,7 @@ import { isSlugFormatted, slugify } from "./slug";
 type EditableArticle = {
   slug: string;
   title: string;
+  author: string | null;
   content: JSONContent;
   tags: string[];
 };
@@ -186,6 +187,7 @@ const MenuBar = ({ editor }: { editor: Editor }) => {
 const ArticleEditor = ({ articleId, initialArticle }: ArticleEditorProps) => {
   const [title, setTitle] = useState(initialArticle.title);
   const [slug, setSlug] = useState(initialArticle.slug);
+  const [author, setAuthor] = useState(initialArticle.author ?? "");
   const [slugFollowsTitle, setSlugFollowsTitle] = useState(initialArticle.slug === "");
   const [tags, setTags] = useState<string[]>(initialArticle.tags);
   const [wasSubmitted, setWasSubmitted] = useState(false);
@@ -209,7 +211,7 @@ const ArticleEditor = ({ articleId, initialArticle }: ArticleEditorProps) => {
 
   const isContentEmpty = useEditorState({
     editor,
-    selector: ({ editor }) => editor?.isEmpty ?? true,
+    selector: () => editor?.isEmpty ?? true,
   });
 
   if (!editor) return null;
@@ -235,6 +237,7 @@ const ArticleEditor = ({ articleId, initialArticle }: ArticleEditorProps) => {
     const article = {
       slug: trimmedSlug,
       title: title.trim(),
+      author,
       content: editor.getJSON(),
       tags,
     };
@@ -332,6 +335,19 @@ const ArticleEditor = ({ articleId, initialArticle }: ArticleEditorProps) => {
           Tags
         </label>
         <TagInput id="article-tags" tags={tags} onChange={setTags} />
+      </div>
+      <div className={styles.field}>
+        <label htmlFor="article-author" className={styles.label}>
+          Author
+        </label>
+        <input
+          id="article-author"
+          type="text"
+          value={author}
+          onChange={(event) => setAuthor(event.target.value)}
+          autoComplete="name"
+          className={styles.textInput}
+        />
       </div>
       <SaveBar
         result={saveResult}
