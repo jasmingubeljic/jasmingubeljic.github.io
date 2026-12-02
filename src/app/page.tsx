@@ -1,24 +1,18 @@
-import Image from "next/image";
 import styles from "./page.module.css";
-import Link from "next/link";
-import Navigation from "../components/Navigation/Navigation";
-import Footer from "../components/Footer/Footer";
 
 export default function Home() {
   return (
     <>
-      <div className="glitch-wrapper">
+      <div className={`${styles.greeting} glitch-wrapper`}>
         <h1 className={`${styles["greeting-heading"]} glitch`} data-glitch="Hi">
           Hi
         </h1>
       </div>
-      <h2 className={`${styles["profession-heading"]}`}>
-        I <span className={`${styles["lowercase"]}`}>am</span> Jasmin, <span className={`${styles["lowercase"]}`}>a</span> Full-stack developer
+      <h2 className={styles["profession-heading"]}>
+        I am Jasmin, a product engineer.
       </h2>
 
-      <p className={styles["about-me"]}>
-        I help businesses turn their ideas into code <span className={styles.emoji}>💪🏼 🚀</span>
-      </p>
+      <p className={styles["about-me"]}>From ideas to real-world solutions.</p>
     </>
   );
 }
