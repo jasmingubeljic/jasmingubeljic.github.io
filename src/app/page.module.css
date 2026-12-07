@@ -2,27 +2,53 @@
   margin-left: -6px;
 }
 
-.profession-heading {
-  margin: 0 0 2rem;
-  text-transform: uppercase;
-  line-height: 2rem;
-  letter-spacing: 0.4rem;
-  font-size: 1.3rem;
-  font-weight: 300;
-}
-
-.lowercase {
-  text-transform: lowercase;
-}
-
+.greeting,
+.profession-heading,
 .about-me {
-  position: relative;
+  animation: fade-up 0.6s ease-out both;
+}
+
+.profession-heading,
+.about-me {
   font-size: 1.1rem;
+  font-weight: 400;
+  line-height: 1.7;
   letter-spacing: 0.04rem;
 }
 
-.emoji {
-  position: absolute;
-  margin-left: 0.5rem;
-  font-size: 1.2rem;
+.profession-heading {
+  margin-top: 0.5rem;
+  animation-delay: 0.2s;
+}
+
+.about-me {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0;
+  opacity: 0.85;
+  animation-delay: 0.4s;
+}
+
+.about-me::before {
+  content: "";
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2px;
+  background: var(--lavender);
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .greeting,
+  .profession-heading,
+  .about-me {
+    animation: none;
+  }
 }
